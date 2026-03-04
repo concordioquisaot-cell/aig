@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leveraging AI Automation: Banks, Cooperatives & Regulated Entities</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        /* main dashboard */
+        .dashboard {
+            width: 100%;
+            max-width: 1600px;
+            height: 90vh;
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 25px 60px -15px rgba(0,20,50,0.3);
+            display: flex;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* LEFT PANEL — now with full title */
+        .outline-panel {
+            width: 20%;
+            background: #1a3b2e;        /* dark green */
+            color: #e3f2e9;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.2s ease-in-out;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #3b8f6c #153728;
+        }
+
+        .outline-panel.collapsed {
+            width: 0;
+            min-width: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+
+        .outline-header {
+            padding: 20px 16px;
+            border-bottom: 1px solid #2b5e47;
+            display: flex;
+            flex-direction: column;   /* stack title and toggle */
+            align-items: stretch;
+        }
+
+        .left-title {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #f0fcf0;
+            margin-bottom: 14px;
+            word-break: break-word;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .left-title i {
+            color: #7bb89b;
+            margin-right: 6px;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toggle-row h2 {
+            font-weight: 500;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+            color: #b0e0c0;
+        }
+
+        .toggle-outline-btn {
+            background: #2b5e47;
+            border: none;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+
+        .toggle-outline-btn:hover {
+            background: #3f7b60;
+        }
+
+        .outline-list {
+            list-style: none;
+            padding: 16px 8px 16px 16px;
+            flex: 1;
+        }
+
+        .outline-item {
+            margin: 4px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 10px 16px;
+            transition: background 0.15s, color 0.15s;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d0ecd9;
+        }
+
+        .outline-item i {
+            width: 22px;
+            font-size: 1rem;
+            color: #7bb89b;
+        }
+
+        .outline-item:hover {
+            background: #2b5e47;
+            color: white;
+        }
+
+        .outline-item.active {
+            background: #40916c;         /* medium green */
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 10px rgba(0,60,30,0.4);
+        }
+
+        .outline-item.active i {
+            color: white;
+        }
+
+        .sub-item {
+            margin-left: 32px;
+            font-size: 0.88rem;
+        }
+
+        .outline-footer {
+            padding: 20px 16px;
+            font-size: 0.8rem;
+            border-top: 1px solid #2b5e47;
+            color: #9bc0ab;
+        }
+
+        /* RIGHT PANEL — now only toggle button in header */
+        .content-panel {
+            width: 80%;
+            background: #f9fbfe;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.2s;
+            overflow: hidden;
+        }
+
+        .content-panel.expanded {
+            width: 100%;
+        }
+
+        /* top bar with just persistent toggle (right-aligned) */
+        .content-header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 20px 36px;
+            border-bottom: 2px solid #c0dbc8;
+        }
+
+        #persistentToggleBtn {
+            background: #2d6a4f;
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            transition: background 0.2s;
+            box-shadow: 0 4px 8px rgba(0,50,20,0.2);
+        }
+
+        #persistentToggleBtn:hover {
+            background: #40916c;
+        }
+
+        /* scrollable content area */
+        .content-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 36px 20px;
+        }
+
+        /* footer always at bottom */
+        .content-footer {
+            text-align: center;
+            padding: 16px 36px;
+            background: #e6f0ea;
+            color: #1a3b2e;
+            font-size: 0.9rem;
+            border-top: 1px solid #b8d9c7;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        .content-footer i {
+            color: #2d6a4f;
+            margin-right: 6px;
+        }
+
+        /* inner section styles */
+        .content-header h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, #1a3b2e, #2d6a4f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: 0 12px 30px -10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            border: 1px solid #d0e5da;
+        }
+
+        .story-bubble {
+            background: #e0f0e8;
+            border-radius: 28px 28px 28px 8px;
+            padding: 24px;
+            margin: 20px 0 30px;
+            border-left: 8px solid #2d6a4f;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            box-shadow: 0 5px 0 rgba(0,60,30,0.05);
+        }
+
+        .diagram-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0 20px;
+        }
+
+        .diagram-card {
+            background: #f0f8f4;
+            border-radius: 24px;
+            padding: 20px 16px;
+            flex: 1 1 180px;
+            border-left: 6px solid #2d6a4f;
+            box-shadow: 0 6px 12px rgba(0,50,20,0.06);
+            transition: all 0.15s;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .diagram-card:hover {
+            transform: translateY(-4px);
+            border-color: #2d6a4f;
+            box-shadow: 0 15px 20px -8px rgba(0,80,40,0.2);
+        }
+
+        .diagram-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: #1a3b2e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .diagram-card i {
+            font-size: 1.6rem;
+            color: #2d6a4f;
+            margin-bottom: 10px;
+        }
+
+        .click-hint {
+            font-size: 0.7rem;
+            color: #4f9e7a;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.8;
+        }
+
+        .pill {
+            background: white;
+            border-radius: 40px;
+            padding: 5px 18px;
+            border: 1px solid #a8d5ba;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1a3b2e;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 5px 5px 0 0;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px dashed #c0dbc8;
+            margin: 30px 0;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,30,20,0.5);
+            backdrop-filter: blur(3px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 32px;
+            padding: 30px;
+            box-shadow: 0 30px 60px rgba(0,50,30,0.5);
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px; right: 24px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #6f8fbb;
+            background: none;
+            border: none;
+        }
+
+        .modal-close:hover {
+            color: #1a3b2e;
+        }
+
+        .modal-title {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: #1a3b2e;
+            margin-bottom: 16px;
+            padding-right: 30px;
+        }
+
+        .modal-body {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e2f47;
+        }
+
+        .modal-body ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard">
+    <!-- LEFT OUTLINE (green) with full title -->
+    <div class="outline-panel" id="outlinePanel">
+        <div class="outline-header">
+            <div class="left-title">
+                <i class="fas fa-robot"></i> Leveraging AI Automation for Banks, Electric Cooperatives and Regulated Entities
+            </div>
+            <div class="toggle-row">
+                <h2><i class="fas fa-diagram-project"></i> outline</h2>
+                <button class="toggle-outline-btn" id="toggleOutlineBtn" title="hide sidebar"><i class="fas fa-chevron-left"></i></button>
+            </div>
+        </div>
+        <ul class="outline-list" id="outlineList">
+            <li class="outline-item" data-section="intro"><i class="fas fa-house"></i>1. Introduction</li>
+            <li class="outline-item" data-section="gov"><i class="fas fa-shield-halved"></i>2. AI Governance Roles</li>
+            <li class="outline-item" data-section="deploy"><i class="fas fa-layer-group"></i>3. AI Deployment Framework</li>
+            <li class="outline-item" data-section="risk"><i class="fas fa-scale-balanced"></i>4. Risk & Compliance</li>
+            <li class="outline-item sub-item" data-section="consumer">4.1 Consumer protection</li>
+            <li class="outline-item sub-item" data-section="cyber">4.2 Cybersecurity & privacy</li>
+            <li class="outline-item sub-item" data-section="audit">4.3 Regulatory readiness</li>
+            <li class="outline-item" data-section="practical"><i class="fas fa-microchip"></i>5. Practical applications</li>
+            <li class="outline-item sub-item" data-section="policy">5.1 Policy alignment (ChatGPT)</li>
+            <li class="outline-item sub-item active" data-section="credit">5.2 Credit decision support ⭐</li>
+            <li class="outline-item sub-item" data-section="collections">5.3 Collections optimization</li>
+            <li class="outline-item sub-item" data-section="kyc">5.4 KYC & onboarding</li>
+            <li class="outline-item sub-item" data-section="recon">5.5 Reconciliation & exceptions</li>
+        </ul>
+        <div class="outline-footer">
+            <i class="fas-regular fa-circle-info"></i> Click any item; click diagrams for deep dive.
+        </div>
+    </div>
+
+    <!-- RIGHT CONTENT (with persistent toggle only) -->
+    <div class="content-panel" id="contentPanel">
+        <!-- top bar with just the toggle button -->
+        <div class="content-header-bar">
+            <button id="persistentToggleBtn"><i class="fas fa-bars"></i></button>
+        </div>
+
+        <!-- scrollable main content -->
+        <div class="content-body" id="contentBody">
+            <div id="contentDisplay"></div>
+        </div>
+
+        <!-- fixed footer with required credit -->
+        <div class="content-footer">
+            <i class="fas fa-copyright"></i> UHY M.L. Aguirre CPAs — AI Governance & Compliance Framework  |  © 2024 UHY M.L. Aguirre CPAs  |  Governance & Compliance Advisory
+        </div>
+    </div>
+</div>
+
+<!-- MODAL for diagram details -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+        <button class="modal-close" id="modalClose">&times;</button>
+        <div class="modal-title" id="modalTitle">Detail</div>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ------------- FULLY EXPANDED NARRATIVE SECTIONS (with demo buttons added to practical sections) -------------
+        const sections = {
+            intro: `
+                <div class="content-header"><h1><i class="fas fa-house"></i>1. Introduction</h1></div>
+                <div class="section-card">
+                    <p style="font-size:1.2rem; font-weight:300;">Artificial intelligence is no longer a futuristic concept—it is a operational reality for banks, electric cooperatives, and regulated entities. This section sets the stage by outlining the transformative potential and the strategic imperative for adoption.</p>
+                    <div class="story-bubble">
+                        <i class="fas fa-bolt" style="color:#2d6a4f; font-size:2rem; float:left; margin-right:16px;"></i>
+                        <strong>The efficiency‑compliance nexus:</strong> Financial institutions face mounting pressure to reduce costs, meet regulatory expectations, and deliver seamless member experiences. AI offers a path forward by automating routine tasks, surfacing insights from data, and embedding compliance into processes. For electric cooperatives, AI can forecast demand, detect theft, and optimize grid management—all while adhering to utility regulations.
+                    </div>
+                    <p><strong>Key drivers for AI adoption:</strong></p>
+                    <ul style="margin-left: 30px; margin-bottom: 20px;">
+                        <li><i class="fas fa-check-circle" style="color:#2d6a4f;"></i> <strong>Operational excellence:</strong> Automate manual workflows (data entry, report generation, reconciliation) to reallocate talent to higher-value tasks.</li>
+                        <li><i class="fas fa-check-circle" style="color:#2d6a4f;"></i> <strong>Risk mitigation:</strong> Real-time fraud detection, early warning systems for credit risk, and automated compliance monitoring reduce losses and penalties.</li>
+                        <li><i class="fas fa-check-circle" style="color:#2d6a4f;"></i> <strong>Member centricity:</strong> Personalized offers, instant decisions, and 24/7 virtual assistants improve satisfaction and loyalty.</li>
+                    </ul>
+                    <p>This framework provides a structured approach to implementing AI responsibly—balancing innovation with governance, and practical use cases with regulatory readiness.</p>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>Operational efficiency detailed:</b> AI reduces manual effort by 70-80% in areas like loan processing, customer onboarding, and regulatory reporting. For example, JP Morgan's COIN platform saves 360,000 hours annually reviewing commercial loan contracts."><i class="fas fa-robot"></i><h3>Efficiency</h3><span class="click-hint"><i class="fas fa-mouse-pointer"></i> click for case</span></div>
+                        <div class="diagram-card" data-detail="<b>Data-driven insights detailed:</b> Machine learning models analyze transaction histories, social media, and IoT data (for cooperatives) to predict member churn, load forecasting, and cross-sell opportunities. One cooperative reduced power theft by 23% using anomaly detection."><i class="fas fa-chart-line"></i><h3>Insights</h3><span class="click-hint">click</span></div>
+                        <div class="diagram-card" data-detail="<b>Compliance by design detailed:</b> AI systems can be built with built-in explainability (LIME, SHAP), automated model monitoring for drift, and full audit trails. Regulators increasingly expect 'algorithmic accountability'—this framework delivers that."><i class="fas fa-balance-scale"></i><h3>Compliance</h3><span class="click-hint">click</span></div>
+                    </div>
+                </div>
+            `,
+            gov: `
+                <div class="content-header"><h1><i class="fas fa-shield-halved"></i>2. AI Governance Roles</h1></div>
+                <div class="section-card">
+                    <p>Effective AI governance is not about a single committee—it requires two distinct, collaborative functions: the <strong>Guardian</strong> and the <strong>Catalyst</strong>. Together they ensure AI is both safe and value-generating.</p>
+                    <div style="display:flex; gap:24px; flex-wrap:wrap; margin:20px 0;">
+                        <div class="diagram-card" style="flex:1;" data-detail="<b>Guardian (risk & compliance function):</b><ul><li>Develops enterprise-wide AI policies and standards.</li><li>Validates models for fairness, robustness, and explainability.</li><li>Monitors for regulatory changes (e.g., EU AI Act, FDIC guidance).</li><li>Leads ethics reviews and incident response.</li><li>Maintains an inventory of all AI models and their risk ratings.</li></ul>"><i class="fas fa-shield"></i><h3>Guardian</h3>Oversight, ethics, validation<span class="click-hint">click</span></div>
+                        <div class="diagram-card" style="flex:1;" data-detail="<b>Catalyst (innovation & acceleration function):</b><ul><li>Identifies high-impact use cases and runs proofs of concept.</li><li>Partners with vendors and startups to bring in new capabilities.</li><li>Trains business units on AI literacy and opportunity spotting.</li><li>Builds reusable components (e.g., feature store, MLOps templates).</li><li>Measures and communicates business value from AI initiatives.</li></ul>"><i class="fas fa-rocket"></i><h3>Catalyst</h3>Innovation, acceleration<span class="click-hint">click</span></div>
+                    </div>
+                    <p>These roles must collaborate closely. The Catalyst identifies a promising AI use case (e.g., automated underwriting); the Guardian reviews it for bias and compliance before deployment. Post-launch, the Guardian monitors performance while the Catalyst tracks business KPIs. This yin‑yang structure prevents both 'shadow AI' and innovation gridlock.</p>
+                </div>
+            `,
+            deploy: `
+                <div class="content-header"><h1><i class="fas fa-layer-group"></i>3. AI Deployment Framework</h1></div>
+                <div class="section-card">
+                    <p>A resilient AI deployment rests on four interconnected layers. Each must be addressed for scalable, trustworthy AI.</p>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>Foundation layer:</b> Includes data infrastructure (data lakes, feature stores), compute (cloud/on-prem), and MLOps pipelines for versioning and reproducibility. Without this, AI models are fragile and unmanageable."><i class="fas fa-database"></i><h3>Foundation</h3>Data, cloud, MLOps<span class="click-hint">click</span></div>
+                        <div class="diagram-card" data-detail="<b>Trust & Security layer:</b> Model explainability tools, bias detection, encryption, adversarial training, and differential privacy. Essential for regulated industries to pass audits and maintain customer trust."><i class="fas fa-lock"></i><h3>Trust & Security</h3>Explainability, privacy<span class="click-hint">click</span></div>
+                        <div class="diagram-card" data-detail="<b>Operational layer:</b> Continuous monitoring for data/concept drift, automated retraining, canary deployments, and incident response. Ensures models stay accurate and available."><i class="fas fa-gears"></i><h3>Operational</h3>CI/CD, monitoring<span class="click-hint">click</span></div>
+                        <div class="diagram-card" data-detail="<b>Holistic layer:</b> Alignment with strategic goals, stakeholder communication, ethical guidelines, and value measurement. Prevents 'science projects' and ensures AI delivers ROI."><i class="fas fa-globe"></i><h3>Holistic</h3>Business value, ethics<span class="click-hint">click</span></div>
+                    </div>
+                    <p style="margin-top:20px;"><strong>Example:</strong> A cooperative deploying a load-forecasting model would start with foundation (smart meter data pipeline), trust (secure handling of member data), operational (daily retraining), and holistic (alignment with grid stability goals).</p>
+                </div>
+            `,
+            risk: `
+                <div class="content-header"><h1><i class="fas fa-scale-balanced"></i>4. Risk & Compliance (Principles‑Based)</h1></div>
+                <div class="section-card">
+                    <p>Our approach embeds regulatory requirements into the AI lifecycle via four principles: fairness, transparency, accountability, and auditability. This proactive stance reduces the cost of compliance and builds trust with regulators.</p>
+                    <p>We map these principles to concrete controls: fairness metrics in model validation, explainable AI for adverse actions, role-based access logs, and automated regulatory reporting. The following subsections detail specific areas.</p>
+                </div>
+            `,
+            consumer: `
+                <div class="content-header"><h1><i class="fas fa-hand-holding-heart"></i>4.1 Consumer protection considerations</h1></div>
+                <div class="section-card">
+                    <p>AI systems that impact consumers—credit decisions, pricing, fraud blocking—must be designed to prevent harm and ensure fairness. This goes beyond legal minimums to ethical best practices.</p>
+                    <ul style="margin:16px 0 16px 30px;">
+                        <li><strong>Explainability:</strong> Consumers have a right to know why they were denied credit or charged a higher rate. Use techniques like LIME or counterfactual explanations to generate clear, non-technical reasons.</li>
+                        <li><strong>Bias monitoring:</strong> Regularly test models for disparate impact across protected classes (race, gender, age). Remediate via reweighting, adversarial debiasing, or inclusive feature engineering.</li>
+                        <li><strong>Complaint handling:</strong> AI can triage and route complaints, but a human-in-the-loop must review complex cases. Log all complaints to identify systemic issues.</li>
+                    </ul>
+                    <div class="diagram-card" data-detail="<b>Fair lending audit process:</b> 1. Collect model inputs and predictions. 2. Calculate statistical parity, equal opportunity, and disparate impact ratios. 3. If thresholds exceeded, investigate root cause (e.g., proxy variables). 4. Adjust model or implement business rules to mitigate. 5. Document for regulators." style="max-width:300px;"><i class="fas fa-chart-pie"></i> Fair lending audits<span class="click-hint">click</span></div>
+                </div>
+            `,
+            cyber: `
+                <div class="content-header"><h1><i class="fas fa-lock"></i>4.2 Cybersecurity and data privacy safeguards</h1></div>
+                <div class="section-card">
+                    <p>AI expands the attack surface. Safeguards must protect both the AI models and the data they process.</p>
+                    <ul>
+                        <li><strong>Federated learning:</strong> Train models across institutions without sharing raw data—ideal for cooperatives with sensitive member data.</li>
+                        <li><strong>Differential privacy:</strong> Add calibrated noise to queries to prevent re-identification of individuals in training data.</li>
+                        <li><strong>Adversarial robustness:</strong> Test models against inputs designed to fool them (e.g., slightly altered images to bypass facial recognition). Deploy detectors.</li>
+                        <li><strong>Secure enclaves:</strong> Run models in trusted execution environments (TEEs) to protect against insider threats.</li>
+                    </ul>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>Federated learning in practice:</b> Multiple banks collaboratively train a fraud detection model without sharing customer transactions. Each bank trains locally, sends only gradient updates to a central server. Server aggregates and redistributes the improved model.">federated learning</div>
+                        <div class="diagram-card" data-detail="<b>Deepfake detection:</b> AI models analyze video frames for inconsistencies (blinking, lighting) and audio artifacts. For voice verification, use liveness challenges (random phrases).">deepfake defense</div>
+                    </div>
+                </div>
+            `,
+            audit: `
+                <div class="content-header"><h1><i class="fas fa-file-lines"></i>4.3 Regulatory readiness and audit preparedness</h1></div>
+                <div class="section-card">
+                    <p>Regulators (CFPB, NCUA, state utility commissions) increasingly expect detailed documentation of AI systems. Our framework automates the creation of:</p>
+                    <ul>
+                        <li><strong>Model cards:</strong> Standardized factsheets listing intended use, performance metrics, ethical considerations, and training data.</li>
+                        <li><strong>Version control:</strong> Every model iteration, training dataset, and hyperparameter is tracked in a model registry.</li>
+                        <li><strong>Drift reports:</strong> Automated alerts when model performance or input data changes significantly, with root cause analysis.</li>
+                        <li><strong>Audit trails:</strong> All predictions, along with model version and input features, logged for retrospective examination.</li>
+                    </ul>
+                    <p>These artifacts reduce the burden of exam preparation and demonstrate a culture of compliance.</p>
+                </div>
+            `,
+            practical: `
+                <div class="content-header"><h1><i class="fas fa-microchip"></i>5. Practical applications</h1></div>
+                <div class="section-card">
+                    <p>Select a sub‑section from the left outline to explore real-world use cases with detailed narratives and interactive diagrams.</p>
+                </div>
+            `,
+            policy: `
+                <div class="content-header"><h1><i class="fas fa-file-signature"></i>5.1 Policy alignment with AI (ChatGPT example)</h1></div>
+                <div class="section-card">
+                    <div class="story-bubble">
+                        <strong>Challenge:</strong> Banks and cooperatives must constantly update internal policies to reflect changes in regulations like the MORB (Manual of Regulations for Banks) or NCUA rules. Manual drafting and cross-referencing is tedious and error-prone.<br>
+                        <strong>Solution:</strong> Use a secure, locally-hosted AI assistant (e.g., fine-tuned LLM) with prompt engineering to draft, review, and align policies with regulatory standards.
+                    </div>
+                    <p><strong>Two‑prompt method:</strong></p>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>Prompt 1 – Draft policy:</b> 'Write a comprehensive credit underwriting policy for a community bank, incorporating MORB requirements on loan documentation, income verification, and fair lending. Include sections for exceptions and overrides.' The AI produces a structured draft with placeholders for institution-specific details."><i class="fas fa-pen"></i><h3>Create prompt</h3>Generate draft from guidelines<span class="click-hint">click</span></div>
+                        <div class="diagram-card" data-detail="<b>Prompt 2 – Evaluate & align:</b> 'Compare the attached policy against MORB Chapter 5 (Credit Risk Management). List any missing clauses, contradictions, or outdated language. Suggest revisions to achieve full compliance.' The AI returns a gap analysis and redlined edits."><i class="fas fa-check-double"></i><h3>Evaluate prompt</h3>Align with standards<span class="click-hint">click</span></div>
+                    </div>
+                    <p><span class="pill"><i class="fas-regular fa-clock"></i> 3-hour manual review → 20 minutes</span> <span class="pill"><i class="fas fa-robot"></i> fine‑tuned on MORB, FCRA, ECOA</span></p>
+                    <p><strong>Additional benefit:</strong> The AI can also generate plain-language summaries for staff training and consumer disclosures, ensuring consistency across all documents.</p>
+                    <!-- demo button for 5.1 -->
+                    <div class="demo-section" style="margin-top:28px;">
+                        <span class="pill demo-pill" style="cursor:pointer;"><i class="fas fa-video"></i> Demo</span>
+                        <div class="demo-content" style="display: none; background: #f3faf6; border-radius: 20px; padding: 16px; margin-top: 12px;">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="flex:1;"><label>Upload video:</label><input type="file" accept="video/*" style="display:block; margin-top:6px;"></div>
+                                <div style="flex:2;"><label>or video link:</label><input type="url" placeholder="https://example.com/demo.mp4" style="width:100%; padding:8px; border-radius:30px; border:1px solid #a8d5ba;"></div>
+                                <div><button class="pill save-demo-btn" style="background:#2d6a4f; color:white; border:none; cursor:pointer;">Save</button></div>
+                            </div>
+                            <p style="font-size:0.8rem; margin-top:8px;"><i class="fas fa-info-circle"></i> Upload a demo video or provide a link. (Demo simulation)</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            credit: `
+                <div class="content-header"><h1><i class="fas fa-credit-card"></i>5.2 Credit decision support</h1></div>
+                <div class="section-card">
+                    <div class="story-bubble">
+                        <i class="fas fa-hourglass-half" style="color:#c44536; font-size:2rem; float:left; margin-right:16px;"></i>
+                        <strong>The bottleneck:</strong> Credit investigators spend 60% of their time writing reports—formatting text, copying data, and ensuring consistency. This delays decisions and frustrates members. A local AI tool now enables investigators to create complete credit reports in under 5 minutes using three simple methods: (1) fill a guided form, (2) speak observations (voice-to-text with entity extraction), or (3) scan documents (ID, payslips, bank statements). The AI compiles everything into a professional, compliant report.
+                    </div>
+                    <p><strong>Six end‑to‑end aspects where AI drives automation:</strong></p>
+                    <div style="overflow-x:auto;">
+                        <div style="display:flex; gap:12px; min-width:800px; background:#e0f0e8; border-radius:40px; padding:20px; margin:20px 0;">
+                            <div class="diagram-card" style="min-width:130px;" data-detail="<b>1. Credit application & intake:</b> OCR extracts data from payslips, bank statements, tax returns. NLP auto-fills application forms. APIs pull credit bureau data. Reduces manual entry by 90% and eliminates typos."><i class="fas fa-file-import"></i> 1. Intake</div>
+                            <div class="diagram-card" style="min-width:130px;" data-detail="<b>2. Identity & fraud detection:</b> Facial recognition with liveness (blink, smile, depth), document authenticity (check holograms, microprint), and anti-spoofing. Flags synthetic identities and previous fraud attempts."><i class="fas fa-user-check"></i> 2. Fraud</div>
+                            <div class="diagram-card" style="min-width:130px;" data-detail="<b>3. Credit risk assessment:</b> ML models (XGBoost, neural nets) use traditional bureau data plus alternative data (telco, utility payments, e-wallet history) to score thin-file borrowers. Generates probability of default and recommended risk grade."><i class="fas fa-chart-pie"></i> 3. Assessment</div>
+                            <div class="diagram-card" style="min-width:130px;" data-detail="<b>4. Decision engine:</b> Hybrid rule+ML system auto-approves low-risk applications, auto-declines high-risk, and for medium-risk suggests credit limits and risk-based pricing. All decisions logged with reasons for audit."><i class="fas fa-scale-balanced"></i> 4. Decision</div>
+                            <div class="diagram-card" style="min-width:130px;" data-detail="<b>5. Documentation & legal review:</b> NLP extracts clauses from loan agreements, checks for missing documents, and flags inconsistencies (e.g., interest rate exceeds usury limits). Trained on thousands of contracts to identify risky terms."><i class="fas fa-file-contract"></i> 5. Legal</div>
+                            <div class="diagram-card" style="min-width:130px;" data-detail="<b>6. Portfolio monitoring:</b> Behavioral models detect early warning signs: missed payments, sudden balance drops, revenue decline, sector risk deterioration. Updates risk scores in real time and triggers portfolio manager alerts."><i class="fas fa-chart-line"></i> 6. Monitoring</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <h3>🔍 Deep dive: AI leverage per step (click cards for details)</h3>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>OCR + NLP for intake:</b> Using AWS Textract or Azure Form Recognizer, the system extracts key fields from scanned documents: employer name, income, account numbers. Natural language processing maps extracted text to database fields. Handles variations in document layout.">📄 document parsing</div>
+                        <div class="diagram-card" data-detail="<b>Liveness detection:</b> 3D camera + motion analysis (blink, smile, head turn) prevents spoofing with photos or videos. Face matching uses deep neural networks to compare selfie with ID photo, returning a similarity score.">📸 face match</div>
+                        <div class="diagram-card" data-detail="<b>Alternative data scoring:</b> For members with thin credit files, the model uses telco payment history, utility bill payments, and even educational background. These features are transformed into a creditworthiness score using gradient boosting.">📱 telco scoring</div>
+                        <div class="diagram-card" data-detail="<b>Hybrid decision engine:</b> Rules enforce regulatory floors (e.g., minimum income) while ML optimizes limit and pricing. The engine can also apply 'overrides' with manager approval, all tracked.">⚙️ engine</div>
+                        <div class="diagram-card" data-detail="<b>Contract analytics:</b> The NLP model, fine-tuned on loan contracts, identifies missing clauses (e.g., collateral description) and flags non-compliant terms (e.g., excessive late fees). Reduces legal review time by 70%.">⚖️ clause check</div>
+                        <div class="diagram-card" data-detail="<b>Predictive monitoring:</b> Uses recurrent neural networks on transaction sequences to detect changes in spending behavior. For business loans, integrates with accounting software to spot revenue decline. Sends early alerts to relationship managers.">📉 monitoring</div>
+                    </div>
+                    <!-- demo button for 5.2 -->
+                    <div class="demo-section" style="margin-top:28px;">
+                        <span class="pill demo-pill" style="cursor:pointer;"><i class="fas fa-video"></i> Demo</span>
+                        <div class="demo-content" style="display: none; background: #f3faf6; border-radius: 20px; padding: 16px; margin-top: 12px;">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="flex:1;"><label>Upload video:</label><input type="file" accept="video/*" style="display:block; margin-top:6px;"></div>
+                                <div style="flex:2;"><label>or video link:</label><input type="url" placeholder="https://example.com/demo.mp4" style="width:100%; padding:8px; border-radius:30px; border:1px solid #a8d5ba;"></div>
+                                <div><button class="pill save-demo-btn" style="background:#2d6a4f; color:white; border:none; cursor:pointer;">Save</button></div>
+                            </div>
+                            <p style="font-size:0.8rem; margin-top:8px;"><i class="fas fa-info-circle"></i> Upload a demo video or provide a link. (Demo simulation)</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            collections: `
+                <div class="content-header"><h1><i class="fas fa-hand-holding-usd"></i>5.3 Collections & receivables optimization</h1></div>
+                <div class="section-card">
+                    <div class="story-bubble">
+                        <i class="fas fa-phone-volume"></i> <strong>Collections reinvented:</strong> Traditional collections are reactive and often alienate customers. AI transforms collections into a personalized, empathetic, and efficient process. It predicts delinquency risk, determines the optimal contact strategy, and automates low-touch recovery.
+                    </div>
+                    <p><strong>Key AI applications:</strong></p>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>Delinquency prediction:</b> Gradient boosting models use payment history, spending patterns, and external macroeconomic data to rank accounts by probability of rolling past due. Updated daily, enabling proactive outreach."><i class="fas fa-chart-simple"></i> risk tiers</div>
+                        <div class="diagram-card" data-detail="<b>Optimal contact time & channel:</b> ML analyzes past interactions to determine the best time (e.g., Tuesday 10am) and channel (SMS, email, call) for each debtor. Increases contact rates by 40% while reducing nuisance."><i class="fas fa-clock"></i> timing</div>
+                        <div class="diagram-card" data-detail="<b>Smart negotiation bots:</b> Conversational AI offers tailored payment plans or one-time settlements within pre-set rules. The bot can also transfer to a human agent if the debtor shows distress. Handles 60% of contacts without agent intervention."><i class="fas fa-robot"></i> negotiation</div>
+                        <div class="diagram-card" data-detail="<b>Receivables matching:</b> Auto-reconcile partial payments, identify misapplied cash (e.g., payment applied to wrong account), and update aging schedules. Uses fuzzy matching to link remittance advice to open invoices."><i class="fas fa-arrows-spin"></i> matching</div>
+                    </div>
+                    <!-- demo button for 5.3 -->
+                    <div class="demo-section" style="margin-top:28px;">
+                        <span class="pill demo-pill" style="cursor:pointer;"><i class="fas fa-video"></i> Demo</span>
+                        <div class="demo-content" style="display: none; background: #f3faf6; border-radius: 20px; padding: 16px; margin-top: 12px;">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="flex:1;"><label>Upload video:</label><input type="file" accept="video/*" style="display:block; margin-top:6px;"></div>
+                                <div style="flex:2;"><label>or video link:</label><input type="url" placeholder="https://example.com/demo.mp4" style="width:100%; padding:8px; border-radius:30px; border:1px solid #a8d5ba;"></div>
+                                <div><button class="pill save-demo-btn" style="background:#2d6a4f; color:white; border:none; cursor:pointer;">Save</button></div>
+                            </div>
+                            <p style="font-size:0.8rem; margin-top:8px;"><i class="fas fa-info-circle"></i> Upload a demo video or provide a link. (Demo simulation)</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            kyc: `
+                <div class="content-header"><h1><i class="fas fa-address-card"></i>5.4 KYC & client onboarding automation</h1></div>
+                <div class="section-card">
+                    <div class="story-bubble">
+                        <strong>From days to minutes:</strong> Manual onboarding involves multiple steps, paper forms, and back-and-forth. AI enables a fully digital journey with real-time verification, risk assessment, and regulatory compliance.
+                    </div>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>ID capture & verification:</b> NFC chip reading from e-passports, MRZ extraction from ID cards, and document tamper detection (checking fonts, holograms, and digital signatures)."><i class="fas fa-passport"></i> ID scan</div>
+                        <div class="diagram-card" data-detail="<b>Liveness & biometric check:</b> Active/passive liveness detection (blink, smile, depth analysis) to ensure the person is physically present. Face matching against ID photo using deep learning."><i class="fas fa-face-smile"></i> liveness</div>
+                        <div class="diagram-card" data-detail="<b>Watchlist screening:</b> Automated screening against global sanctions lists (OFAC), PEP lists, and internal blacklists with fuzzy matching to catch name variations. Generates risk score for compliance review."><i class="fas fa-list-check"></i> screening</div>
+                        <div class="diagram-card" data-detail="<b>Risk scoring & decision:</b> Combines device fingerprint, behavioral biometrics (typing speed, mouse movements), and historical data to generate an onboarding risk score. Low-risk clients are onboarded instantly; high-risk go to enhanced due diligence."><i class="fas fa-gauge-high"></i> risk score</div>
+                    </div>
+                    <!-- demo button for 5.4 -->
+                    <div class="demo-section" style="margin-top:28px;">
+                        <span class="pill demo-pill" style="cursor:pointer;"><i class="fas fa-video"></i> Demo</span>
+                        <div class="demo-content" style="display: none; background: #f3faf6; border-radius: 20px; padding: 16px; margin-top: 12px;">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="flex:1;"><label>Upload video:</label><input type="file" accept="video/*" style="display:block; margin-top:6px;"></div>
+                                <div style="flex:2;"><label>or video link:</label><input type="url" placeholder="https://example.com/demo.mp4" style="width:100%; padding:8px; border-radius:30px; border:1px solid #a8d5ba;"></div>
+                                <div><button class="pill save-demo-btn" style="background:#2d6a4f; color:white; border:none; cursor:pointer;">Save</button></div>
+                            </div>
+                            <p style="font-size:0.8rem; margin-top:8px;"><i class="fas fa-info-circle"></i> Upload a demo video or provide a link. (Demo simulation)</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            recon: `
+                <div class="content-header"><h1><i class="fas fa-arrow-right-arrow-left"></i>5.5 Reconciliation & exception handling</h1></div>
+                <div class="section-card">
+                    <div class="story-bubble">
+                        <i class="fas fa-code-branch"></i> <strong>Exception volumes overwhelm finance teams.</strong> AI matches transactions across systems (core banking, GL, payment gateways), highlights anomalies, and auto-resolves common exceptions, freeing staff for complex cases.
+                    </div>
+                    <div class="diagram-grid">
+                        <div class="diagram-card" data-detail="<b>Fuzzy matching:</b> Uses Levenshtein distance and machine learning to match transactions even with typos, missing fields, or different date formats. Resolves 85% of breaks without manual intervention."><i class="fas fa-link"></i> fuzzy match</div>
+                        <div class="diagram-card" data-detail="<b>Anomaly detection:</b> Autoencoders and isolation forests spot unusual transaction patterns (e.g., duplicate payments, unexpected amounts, out-of-sequence numbers). Flags for review with reason codes."><i class="fas fa-chart-line"></i> anomaly</div>
+                        <div class="diagram-card" data-detail="<b>Auto-resolution:</b> Rule engine creates adjustment entries, sends reversal instructions to the payment gateway, or opens investigation tickets automatically. Handles up to 70% of common exceptions (e.g., small differences within tolerance)."><i class="fas fa-robot"></i> auto‑fix</div>
+                    </div>
+                    <!-- demo button for 5.5 -->
+                    <div class="demo-section" style="margin-top:28px;">
+                        <span class="pill demo-pill" style="cursor:pointer;"><i class="fas fa-video"></i> Demo</span>
+                        <div class="demo-content" style="display: none; background: #f3faf6; border-radius: 20px; padding: 16px; margin-top: 12px;">
+                            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                                <div style="flex:1;"><label>Upload video:</label><input type="file" accept="video/*" style="display:block; margin-top:6px;"></div>
+                                <div style="flex:2;"><label>or video link:</label><input type="url" placeholder="https://example.com/demo.mp4" style="width:100%; padding:8px; border-radius:30px; border:1px solid #a8d5ba;"></div>
+                                <div><button class="pill save-demo-btn" style="background:#2d6a4f; color:white; border:none; cursor:pointer;">Save</button></div>
+                            </div>
+                            <p style="font-size:0.8rem; margin-top:8px;"><i class="fas fa-info-circle"></i> Upload a demo video or provide a link. (Demo simulation)</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        // Modal handling
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalClose = document.getElementById('modalClose');
+
+        function showModal(title, bodyHTML) {
+            modalTitle.innerHTML = title;
+            modalBody.innerHTML = bodyHTML;
+            modalOverlay.classList.add('show');
+        }
+
+        modalClose.addEventListener('click', function() {
+            modalOverlay.classList.remove('show');
+        });
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('show');
+            }
+        });
+
+        // Render content and attach click handlers
+        function loadSection(sectionId) {
+            const displayDiv = document.getElementById('contentDisplay');
+            if (sections[sectionId]) {
+                displayDiv.innerHTML = sections[sectionId];
+            } else {
+                displayDiv.innerHTML = `<div class="content-header"><h1>section not found</h1></div>`;
+            }
+            // update active class on outline
+            document.querySelectorAll('.outline-item').forEach(el => el.classList.remove('active'));
+            const activeEl = document.querySelector(`.outline-item[data-section="${sectionId}"]`);
+            if (activeEl) activeEl.classList.add('active');
+
+            // Attach click listeners to all diagram cards
+            document.querySelectorAll('.diagram-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const detail = this.getAttribute('data-detail');
+                    if (detail) {
+                        const titleEl = this.querySelector('h3');
+                        const title = titleEl ? titleEl.innerText : 'Detail';
+                        showModal(title, detail);
+                    } else {
+                        showModal('Info', 'No additional details provided.');
+                    }
+                });
+            });
+
+            // Attach demo pill toggles (show/hide the upload panel)
+            document.querySelectorAll('#contentDisplay .demo-pill').forEach(pill => {
+                pill.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const demoContent = this.closest('.demo-section')?.querySelector('.demo-content');
+                    if (demoContent) {
+                        if (demoContent.style.display === 'none' || getComputedStyle(demoContent).display === 'none') {
+                            demoContent.style.display = 'block';
+                        } else {
+                            demoContent.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        }
+
+        // Default load
+        loadSection('credit');
+
+        // Outline click listeners
+        document.querySelectorAll('.outline-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                const section = this.getAttribute('data-section');
+                if (section) loadSection(section);
+            });
+        });
+
+        // Toggle sidebar: two toggles (inside outline + persistent)
+        const outlinePanel = document.getElementById('outlinePanel');
+        const contentPanel = document.getElementById('contentPanel');
+        const toggleBtnInside = document.getElementById('toggleOutlineBtn');
+        const persistentToggle = document.getElementById('persistentToggleBtn');
+        let outlineVisible = true;
+
+        function toggleOutline() {
+            if (outlineVisible) {
+                outlinePanel.classList.add('collapsed');
+                contentPanel.classList.add('expanded');
+                toggleBtnInside.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                outlineVisible = false;
+            } else {
+                outlinePanel.classList.remove('collapsed');
+                contentPanel.classList.remove('expanded');
+                toggleBtnInside.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                outlineVisible = true;
+            }
+        }
+
+        toggleBtnInside.addEventListener('click', toggleOutline);
+        persistentToggle.addEventListener('click', toggleOutline);
+
+        // Global listener for "Save" buttons inside demo panels (simulate upload/link)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('save-demo-btn')) {
+                e.preventDefault();
+                const demoSection = e.target.closest('.demo-section');
+                if (!demoSection) return;
+                const fileInput = demoSection.querySelector('input[type="file"]');
+                const linkInput = demoSection.querySelector('input[type="url"]');
+                let message = '';
+                if (fileInput && fileInput.files.length > 0) {
+                    message = `Video "${fileInput.files[0].name}" selected. (Demo simulation)`;
+                } else if (linkInput && linkInput.value.trim() !== '') {
+                    message = `Link saved: ${linkInput.value.trim()}`;
+                } else {
+                    message = 'No video or link provided.';
+                }
+                alert(message);
+                // optionally close panel after save
+                const demoContent = demoSection.querySelector('.demo-content');
+                if (demoContent) demoContent.style.display = 'none';
+            }
+        });
+    })();
+</script>
+</body>
+</html>
